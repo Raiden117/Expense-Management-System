@@ -1,3 +1,5 @@
+require("dotenv").config();
+
 const express = require('express');
 const bcrypt = require('bcrypt');
 const { MongoClient } = require('mongodb');
@@ -12,7 +14,7 @@ app.use(express.json());
 app.use(express.static('public'));
 
 // MongoDB Atlas Connection
-const uri = 'mongodb+srv://2310030172:6576@cluster0.snvsf.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0';
+const uri = process.env.MONGO_URI;
 const client = new MongoClient(uri);
 let db;
 
@@ -35,7 +37,7 @@ const transactionsCollection = () => db.collection('transactions');
 
 // OpenRouter API Configuration
 const apiUrl = 'https://openrouter.ai/api/v1/chat/completions';
-const apiKey = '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';
+const apiKey = process.env.OPENROUTER_API_KEY;
 
 // Default Route
 app.get('/', (req, res) => {
