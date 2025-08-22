@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sports Team Management</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Sports Team Management</h1>
+
+  <h2>Teams</h2>
+  <ul>
+    <li>Team A</li>
+    <li>Team B</li>
+  </ul>
+
+  <h2>Players</h2>
+  <ul>
+    <li>Alice (Team A) - Goals: 2</li>
+    <li>Bob (Team 😎 - Goals: 3</li>
+  </ul>
+
+  <h2>Matches</h2>
+  <ul>
+    <li>Team A vs Team B → Score: 1-2</li>
+  </ul>
+</body>
+</html>

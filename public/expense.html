@@ -1,0 +1,471 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="logincss.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <title>Income & Expense Tracker</title>
+    <style>
+        @keyframes labelHover {
+            from {
+                transform: translateX(0);
+                color: #34495e;
+            }
+            to {
+                transform: translateX(5px);
+                color: #2196F3;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .form-group label {
+            color: #34495e;
+            font-weight: 500;
+            margin-bottom: 8px;
+            display: block;
+            font-size: 14px;
+            transition: color 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e0e6ed;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-group input:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 20px rgba(52, 152, 219, 0.15);
+            outline: none;
+            transform: translateY(-2px);
+        }
+
+        .form-group:hover label {
+            animation: labelHover 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(45deg, #ff4444, #cc0000);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(255, 68, 68, 0.2);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 68, 68, 0.35);
+            background: linear-gradient(45deg, #cc0000, #b30000);
+        }
+
+        button::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:hover::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        input::placeholder {
+            color: #95a5a6;
+            opacity: 0.8;
+        }
+
+        .form-group input:focus::placeholder {
+            opacity: 0.6;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%) !important;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            animation: fadeIn 1s ease-out;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            padding: 25px;
+            border: none;
+            border-radius: 15px;
+            background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .section:hover {
+            transform: translateY(-5px) scale(1.01);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        .form-group:nth-child(1) { animation-delay: 0.2s; }
+        .form-group:nth-child(2) { animation-delay: 0.4s; }
+        .form-group:nth-child(3) { animation-delay: 0.6s; }
+
+        input[type="text"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 20px rgba(76,175,80,0.3);
+            transform: scale(1.01);
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .summary div {
+            padding: 25px;
+            background: linear-gradient(135deg, #f6f9fc 0%, #f1f4f8 100%);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            animation: float 6s ease-in-out infinite;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 500;
+            color: #2c3e50;
+            transition: all 0.3s ease;
+        }
+
+        .summary div:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        button, .history-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            display: block;
+            width: 100%;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        button::after, .history-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:hover::after, .history-btn:hover::after {
+            width: 200px;
+            height: 200px;
+        }
+
+        button[type="submit"], .history-btn {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        button:hover, .history-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 40px;
+            font-weight: 600;
+            animation: pulse 2s infinite;
+        }
+
+        .new-row-animation {
+            animation: slideIn 0.5s ease-out;
+        }
+
+        /* Added loading animation for buttons */
+        .loading {
+            position: relative;
+            pointer-events: none;
+        }
+
+        .loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            margin: -10px 0 0 -10px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: rotate 0.8s linear infinite;
+        }
+
+        @keyframes rotate {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Make history button smaller */
+        .history-btn {
+            width: 200px;
+            margin: 10px auto;
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Expense Tracker</h1>
+        
+        <!-- Income Section -->
+        
+
+        <!-- Expense Section -->
+        <div class="section">
+            <h2 style="color: #ff4444;">Add Expense</h2>
+            <form id="expenseForm">
+                <div class="form-group">
+                    <label for="expenseReason">Reason</label>
+                    <input type="text" id="expenseReason" required placeholder="Enter expense category">
+                </div>
+                <div class="form-group">
+                    <label for="expenseExplanation">Explanation</label>
+                    <textarea id="expenseExplanation" required placeholder="Add details about the expense" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="expenseAmount">Amount (₹)</label>
+                    <input type="number" id="expenseAmount" required placeholder="Enter amount">
+                </div>
+                <button type="submit">Add Expense</button>
+            </form>
+            <a href="history.html" class="history-btn">View History</a>
+        </div>
+
+        <!-- Summary Section -->
+        <div class="summary">
+            <div>Total Income<br>₹<span id="totalIncome">0</span></div>
+            <div>Total Expenses<br>₹<span id="totalExpenses">0</span></div>
+            <div>Balance<br>₹<span id="balance">0</span></div>
+        </div>
+    </div>
+
+    
+    <script>
+        // At the top of the <script> tag
+        const BASE_URL = window.location.origin;
+
+        let username = localStorage.getItem('username');
+        let totalIncome = 0;
+        let totalExpenses = 0;
+    
+        window.onload = function() {
+            console.log("Expense page loaded, username:", username);
+            if (!username) {
+                alert("Please log in first!");
+                window.location.href = '/loginpage.html';
+                return;
+            }
+            fetchTransactions();
+        };
+    
+        document.getElementById('expenseForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const button = this.querySelector('button');
+            button.classList.add('loading');
+    
+            const reason = document.getElementById('expenseReason').value;
+            const explanation = document.getElementById('expenseExplanation').value;
+            const amount = parseFloat(document.getElementById('expenseAmount').value);
+    
+            console.log("Sending expense:", { username, reason, explanation, amount });
+    
+            fetch(`${BASE_URL}/add-expense`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, reason, explanation, amount })
+            })
+            .then(response => {
+                console.log("Response status:", response.status);
+                if (!response.ok) {
+                    return response.json().then(err => {
+                        throw new Error(err.message || `HTTP error! Status: ${response.status}`);
+                    });
+                }
+                return response.json();
+            })
+            .then(result => {
+                console.log("Expense added:", result);
+                alert(result.message);
+                totalExpenses += amount;
+                updateSummary();
+                this.reset();
+            })
+            .catch(error => {
+                console.error('Error adding expense:', error);
+                alert(`Failed to add expense: ${error.message}`);
+            })
+            .finally(() => {
+                button.classList.remove('loading');
+            });
+        });
+    
+        function fetchTransactions() {
+            fetch(`${BASE_URL}/transactions/${username}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`Failed to fetch transactions: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log("Transactions fetched:", data);
+                    totalIncome = data.income.reduce((sum, item) => sum + item.amount, 0) || 0;
+                    totalExpenses = data.expenses.reduce((sum, item) => sum + item.amount, 0) || 0;
+                    updateSummary();
+                })
+                .catch(error => console.error('Error fetching transactions:', error));
+        }
+    
+        function updateSummary() {
+            const elements = {
+                income: document.getElementById('totalIncome'),
+                expenses: document.getElementById('totalExpenses'),
+                balance: document.getElementById('balance')
+            };
+    
+            const animate = (element, start, end, duration = 1000) => {
+                const range = end - start;
+                const startTime = performance.now();
+                const update = (currentTime) => {
+                    const elapsed = currentTime - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const current = start + (range * progress);
+                    element.textContent = current.toFixed(2);
+                    if (progress < 1) requestAnimationFrame(update);
+                };
+                requestAnimationFrame(update);
+            };
+    
+            animate(elements.income, parseFloat(elements.income.textContent), totalIncome);
+            animate(elements.expenses, parseFloat(elements.expenses.textContent), totalExpenses);
+            animate(elements.balance, parseFloat(elements.balance.textContent), totalIncome - totalExpenses);
+    
+            const balance = totalIncome - totalExpenses;
+            elements.balance.style.color = balance >= 0 ? '#4CAF50' : '#ff4444';
+        }
+    </script>
+</body>
+</html>

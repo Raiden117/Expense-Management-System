@@ -1,0 +1,20 @@
+{
+  "users": [
+    {
+      "username": "2310030172",
+      "password": "$2b$10$TsMAvUgTBZqE7xkS.Dt6TeOdYLrmEoPVkeZNIPwDc8QtFix/7O71O"
+    },
+    {
+      "username": "Nipun",
+      "password": "$2b$10$FBduY8OdED8GEdpUTVSrcuNyssEz2lKzWZgbbaCYNdMONzHv.jEj."
+    },
+    {
+      "username": "Srinivas",
+      "password": "$2b$10$Nbf1v6U9WzCx3oAiWOr6yO4ozeBQWKlpQ/LOtMY3i2T3x5TI2.gIK"
+    },
+    {
+      "username": "Yeshwanth",
+      "password": "$2b$10$6WRTdKOjpAPvHt2g0wbg9uNTjbZ/PpvPpmXX7Cxe9njb3HJe4wqyq"
+    }
+  ]
+}

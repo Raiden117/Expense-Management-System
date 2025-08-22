@@ -1,0 +1,158 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="logincss.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <title>Create Account | Expense Tracker</title>
+</head>
+<body>
+    <div id="tsparticles"></div> <!-- Particle container -->
+    <div class="nigga">
+        <div class="hero-container">
+            <section class="hero">
+                <h1 id="quizmaster">EMS</h1>
+                <p>Expense Management System</p>
+            </section>
+        </div>
+        <div class="login-container">
+            <h2>Create Account</h2>
+            <form id="registrationForm" onsubmit="return handleRegistration(event)">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required placeholder="Enter your username">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required placeholder="Enter your password">
+                </div>
+                <div class="form-group">
+                    <label for="repassword">Confirm Password</label>
+                    <input type="password" id="repassword" name="repassword" required placeholder="Confirm your password">
+                </div>
+                <div class="form-group">
+                    <button type="submit">Create Account</button>
+                </div>
+                <div class="links-container">
+                    Already have an account? <a href="/loginpage.html">Sign in</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script>
+        const BASE_URL = window.location.origin;
+
+        async function handleRegistration(e) {
+            e.preventDefault();
+            console.log("Form submitted"); // Debug: Check if this logs
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const repassword = document.getElementById('repassword').value;
+
+            console.log("Data:", { username, password, repassword }); // Debug: Check values
+
+            if (password !== repassword) {
+                alert("Passwords don't match!");
+                return false;
+            }
+
+            try {
+                const response = await fetch(`${BASE_URL}/create-account`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                console.log("Response status:", response.status); // Debug: Check status
+                const result = await response.json();
+                console.log("Server response:", result); // Debug: Check server message
+
+                alert(result.message);
+                if (response.ok) {
+                    window.location.href = '/loginpage.html';
+                }
+            } catch (error) {
+                console.error("Fetch error:", error); // Debug: Catch network errors
+                alert("Registration failed. Please try again.");
+            }
+            return false;
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@3.0.0/tsparticles.bundle.min.js"></script>
+    <script>
+        tsParticles.load({
+            id: "tsparticles",
+            options: {
+                background: {
+                    color: {
+                        value: "transparent" // Blends with body gradient
+                    }
+                },
+                fpsLimit: 60,
+                interactivity: {
+                    events: {
+                        onClick: {
+                            enable: true,
+                            mode: "push"
+                        },
+                        onHover: {
+                            enable: true,
+                            mode: "repulse"
+                        },
+                        resize: true
+                    },
+                    modes: {
+                        push: {
+                            quantity: 4
+                        },
+                        repulse: {
+                            distance: 100,
+                            duration: 0.4
+                        }
+                    }
+                },
+                particles: {
+                    color: {
+                        value: "#ffffff"
+                    },
+                    links: {
+                        color: "#3498db",
+                        distance: 150,
+                        enable: true,
+                        opacity: 0.5,
+                        width: 1
+                    },
+                    move: {
+                        direction: "none",
+                        enable: true,
+                        outModes: {
+                            default: "bounce"
+                        },
+                        random: false,
+                        speed: 2,
+                        straight: false
+                    },
+                    number: {
+                        density: {
+                            enable: true,
+                            area: 800
+                        },
+                        value: 80
+                    },
+                    opacity: {
+                        value: 0.5
+                    },
+                    shape: {
+                        type: "circle"
+                    },
+                    size: {
+                        value: { min: 1, max: 5 }
+                    }
+                },
+                detectRetina: true
+            }
+        });
+    </script>
+</body>
+</html>

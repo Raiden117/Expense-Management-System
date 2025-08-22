@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis | Expense Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4ade80;
+            --danger: #f43f5e;
+            --warning: #facc15;
+            --info: #0ea5e9;
+            --sidebar-width: 250px;
+            --border-radius: 12px;
+        }
+        
+        body {
+            background: linear-gradient(135deg, white, lightgrey);
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            color: #2c3e50;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(5px);
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            background: linear-gradient(90deg, #2c3e50, #3498db);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .toggle-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .toggle-buttons {
+            display: flex;
+            gap: 15px;
+            background: rgba(240, 248, 255, 0.6);
+            padding: 8px;
+            border-radius: 15px;
+        }
+
+        .toggle-buttons button {
+            background: linear-gradient(90deg, #3498db, #6dd5fa);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .toggle-buttons button:hover {
+            background: linear-gradient(90deg, #2980b9, #57c1eb);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .toggle-buttons button:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 5px rgba(52, 152, 219, 0.2);
+        }
+
+        .toggle-buttons button::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%, -50%);
+            transform-origin: 50% 50%;
+        }
+
+        .toggle-buttons button:focus:not(:active)::after {
+            animation: ripple 1s ease-out;
+        }
+
+        @keyframes ripple {
+            0% {
+                transform: scale(0, 0);
+                opacity: 0.5;
+            }
+            100% {
+                transform: scale(20, 20);
+                opacity: 0;
+            }
+        }
+
+        .chart-section {
+            margin-top: 20px;
+        }
+
+        .chart-container {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            height: 400px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .chart {
+            width: 100%;
+            height: 100%;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .chart.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .chart canvas {
+            max-height: 100%;
+        }
+
+        .loading-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            z-index: 10;
+        }
+
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            color: #3498db;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(52, 152, 219, 0.3);
+            border-radius: 50%;
+            border-top-color: #3498db;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .data-summary {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #f5f7fa, #e4e8ef);
+            padding: 20px;
+            border-radius: 15px;
+            min-width: 180px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            flex: 1;
+        }
+
+        .summary-card h3 {
+            font-size: 1rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .summary-card .value {
+            font-size: 1.8rem;
+            font-weight: 600;
+            background: linear-gradient(90deg, #2c3e50, #3498db);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            text-align: center;
+            padding: 20px;
+            background: rgba(231, 76, 60, 0.1);
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        #noDataMessage {
+            text-align: center;
+            color: #7f8c8d;
+            padding: 30px 0;
+            font-size: 1.1rem;
+            display: none;
+        }
+        
+    /* Enhanced Navigation Bar */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      width: 240px;
+      background: linear-gradient(180deg, #ffffff, #f8fafc);
+      padding: 30px 20px;
+      border-right: 1px solid #e0e7ff;
+      box-shadow: 2px 0 15px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      z-index: 1000;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    
+    .logo-container h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin: 0;
+      background: linear-gradient(90deg, #3498db, #2980b9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .nav-links a {
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+      color: #2c3e50;
+      font-weight: 500;
+      padding: 12px 16px;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+      background: #f4f9fb;
+    }
+
+    .nav-links a:hover {
+      background: linear-gradient(90deg, #e6f7ff, #dfeff5);
+      transform: translateX(5px);
+      box-shadow: 0 4px 12px rgba(52, 152, 219, 0.15);
+    }
+    
+    .nav-links a.active {
+      background: linear-gradient(90deg, #67c1f5, #41b3f0);
+      color: white;
+    }
+
+    .nav-links i {
+      margin-right: 12px;
+      font-size: 1.2rem;
+      width: 24px;
+      text-align: center;
+    }
+    
+    .logout-link {
+      margin-top: auto;
+      margin-bottom: 20px;
+    }
+    
+    .logout-link a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #e74c3c;
+      font-weight: 500;
+      padding: 12px 16px;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+      background: rgba(231, 76, 60, 0.1);
+    }
+    
+    .logout-link a:hover {
+      background: rgba(231, 76, 60, 0.2);
+      transform: translateY(-3px);
+    }
+    
+    .logout-link i {
+      margin-right: 8px;
+    }
+
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo-container">
+          <h2>ExpenseAI</h2>
+        </div>
+        <div class="nav-links">
+            <a href="IorE.html" class="${window.location.pathname.includes('IorE.html') ? 'active' : ''}">
+                <i class="fas fa-home"></i>Dashboard
+            </a>
+            <a href="analyzer.html" class="${window.location.pathname.includes('analyzer.html') ? 'active' : ''}">
+                <i class="fas fa-robot"></i>AI Analyzer
+            </a>
+            <a href="history.html" class="${window.location.pathname.includes('history.html') ? 'active' : ''}">
+                <i class="fas fa-history"></i>History
+            </a>
+            <a href="analysis.html" class="${window.location.pathname.includes('analysis.html') ? 'active' : ''}">
+                <i class="fas fa-chart-pie"></i>Analysis
+            </a>
+            <a href="banktransactions.html" class="${window.location.pathname.includes('banktransactions.html') ? 'active' : ''}">
+                <i class="fas fa-bank"></i>Bank Transactions
+            </a>
+        </div>
+        <div class="logout-link">
+          <a href="loginpage.html">
+            <i class="fas fa-sign-out-alt"></i>Logout
+          </a>
+        </div>
+        <div class="sidebar-footer">
+            <a href="loginpage.html" id="logout" class="btn btn-secondary">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="container">
+            <h1>Financial Analysis</h1>
+            
+            <div class="toggle-container">
+                <div class="toggle-buttons">
+                    <button id="pieChartBtn" onclick="showChart('pieChartContainer')">Income vs Expenses</button>
+                    <button id="barChartBtn" onclick="showChart('barChartContainer')">Monthly Breakdown</button>
+                </div>
+            </div>
+            
+            <div class="chart-section">
+                <div class="chart-container">
+                    <div class="chart" id="pieChartContainer">
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                    <div class="chart" id="barChartContainer">
+                        <canvas id="barChart"></canvas>
+                    </div>
+                    <div class="loading-container" id="loadingContainer">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <span>Loading your financial data...</span>
+                        </div>
+                    </div>
+                    <div id="noDataMessage">No transaction data available. Add some transactions to see your analysis.</div>
+                </div>
+            </div>
+            
+            <div class="data-summary">
+                <div class="summary-card">
+                    <h3>Total Income</h3>
+                    <div class="value" id="totalIncome">$0</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Total Expenses</h3>
+                    <div class="value" id="totalExpenses">$0</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Balance</h3>
+                    <div class="value" id="balance">$0</div>
+                </div>
+            </div>
+            
+            <div class="error-message" id="errorMessage"></div>
+        </div>
+    </div>
+
+    <script>
+        // At the top of the <script> tag
+        const BASE_URL = window.location.origin;
+
+        let pieChart, barChart;
+        let totalIncomeValue = 0;
+        let totalExpensesValue = 0;
+
+        window.onload = function () {
+            const username = localStorage.getItem('username');
+            if (!username) {
+                alert("Please log in first!");
+                window.location.href = '/loginpage.html';
+                return;
+            }
+
+            // Logout functionality
+            document.getElementById('logout').addEventListener('click', function () {
+                localStorage.removeItem('username');
+            });
+
+            // Show loading state
+            document.getElementById('loadingContainer').style.display = 'flex';
+
+            // Fetch transactions and initialize charts
+            fetch(`${BASE_URL}/transactions/${username}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`Failed to fetch transactions: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log("Transactions fetched:", data);
+                    document.getElementById('loadingContainer').style.display = 'none';
+
+                    // Check if we have data
+                    if ((!data.income || data.income.length === 0) && 
+                        (!data.expenses || data.expenses.length === 0)) {
+                        document.getElementById('noDataMessage').style.display = 'block';
+                        return;
+                    }
+
+                    // Prepare data for charts
+                    totalIncomeValue = data.income ? data.income.reduce((sum, item) => sum + item.amount, 0) : 0;
+                    totalExpensesValue = data.expenses ? data.expenses.reduce((sum, item) => sum + item.amount, 0) : 0;
+                    const balanceValue = totalIncomeValue - totalExpensesValue;
+
+                    // Update summary cards
+                    document.getElementById('totalIncome').textContent = `$${totalIncomeValue.toFixed(2)}`;
+                    document.getElementById('totalExpenses').textContent = `$${totalExpensesValue.toFixed(2)}`;
+                    document.getElementById('balance').textContent = `$${balanceValue.toFixed(2)}`;
+                    
+                    // Style balance based on value
+                    if (balanceValue < 0) {
+                        document.getElementById('balance').style.background = 'linear-gradient(90deg, #e74c3c, #f39c12)';
+                    } else {
+                        document.getElementById('balance').style.background = 'linear-gradient(90deg, #2ecc71, #3498db)';
+                    }
+
+                    // Pie Chart: Income vs Expenses
+                    const pieData = {
+                        labels: ['Expenses', 'Income'],
+                        datasets: [{
+                            data: [totalExpensesValue, totalIncomeValue],
+                            backgroundColor: ['#2c3e50', '#3498db'],
+                            borderWidth: 0,
+                            hoverOffset: 10
+                        }]
+                    };
+                    
+                    const pieOptions = {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    font: {
+                                        family: 'Poppins',
+                                        size: 14
+                                    },
+                                    color: '#2c3e50'
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const label = context.label || '';
+                                        const value = context.raw || 0;
+                                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        const percentage = Math.round((value / total) * 100);
+                                        return `${label}: $${value.toFixed(2)} (${percentage}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    };
+                    
+                    pieChart = new Chart(document.getElementById('pieChart').getContext('2d'), {
+                        type: 'doughnut',
+                        data: pieData,
+                        options: pieData
+                    });
+
+                    // Bar Chart: Monthly Breakdown
+                    const monthlyData = processMonthlyData(data);
+                    const months = Object.keys(monthlyData);
+                    
+                    const barData = {
+                        labels: months.length ? months : ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
+                        datasets: [
+                            { 
+                                label: 'Expenses', 
+                                data: months.map(m => monthlyData[m].expenses || 0),
+                                backgroundColor: '#2c3e50',
+                                borderRadius: 5
+                            },
+                            { 
+                                label: 'Income', 
+                                data: months.map(m => monthlyData[m].income || 0),
+                                backgroundColor: '#3498db',
+                                borderRadius: 5
+                            }
+                        ]
+                    };
+                    
+                    const barOptions = {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                },
+                                ticks: {
+                                    callback: function(value) {
+                                        return '$' + value;
+                                    },
+                                    font: {
+                                        family: 'Poppins'
+                                    },
+                                    color: '#2c3e50'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    font: {
+                                        family: 'Poppins'
+                                    },
+                                    color: '#2c3e50'
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    font: {
+                                        family: 'Poppins',
+                                        size: 14
+                                    },
+                                    color: '#2c3e50'
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const label = context.dataset.label || '';
+                                        const value = context.raw || 0;
+                                        return `${label}: $${value.toFixed(2)}`;
+                                    }
+                                }
+                            }
+                        }
+                    };
+                    
+                    barChart = new Chart(document.getElementById('barChart').getContext('2d'), {
+                        type: 'bar',
+                        data: barData,
+                        options: barOptions
+                    });
+
+                    // Show default chart
+                    showChart('pieChartContainer');
+                })
+                .catch(error => {
+                    console.error('Error fetching data:', error);
+                    document.getElementById('loadingContainer').style.display = 'none';
+                    document.getElementById('errorMessage').textContent = 'Error loading data. Please try again later.';
+                    document.getElementById('errorMessage').style.display = 'block';
+                });
+        };
+
+        function processMonthlyData(data) {
+            const monthlyData = {};
+            
+            // Process income data
+            if (data.income && data.income.length > 0) {
+                data.income.forEach(item => {
+                    const date = new Date(item.date);
+                    const month = date.toLocaleString('default', { month: 'short' });
+                    
+                    if (!monthlyData[month]) {
+                        monthlyData[month] = { income: 0, expenses: 0 };
+                    }
+                    
+                    monthlyData[month].income += item.amount;
+                });
+            }
+            
+            // Process expense data
+            if (data.expenses && data.expenses.length > 0) {
+                data.expenses.forEach(item => {
+                    const date = new Date(item.date);
+                    const month = date.toLocaleString('default', { month: 'short' });
+                    
+                    if (!monthlyData[month]) {
+                        monthlyData[month] = { income: 0, expenses: 0 };
+                    }
+                    
+                    monthlyData[month].expenses += item.amount;
+                });
+            }
+            
+            return monthlyData;
+        }
+
+        function showChart(chartId) {
+            // Update buttons
+            document.getElementById('pieChartBtn').style.background = 
+                chartId === 'pieChartContainer' 
+                ? 'linear-gradient(90deg, #2980b9, #57c1eb)' 
+                : 'linear-gradient(90deg, #3498db, #6dd5fa)';
+                
+            document.getElementById('barChartBtn').style.background = 
+                chartId === 'barChartContainer' 
+                ? 'linear-gradient(90deg, #2980b9, #57c1eb)' 
+                : 'linear-gradient(90deg, #3498db, #6dd5fa)';
+            
+            // Hide all charts
+            document.querySelectorAll('.chart').forEach(chart => {
+                chart.classList.remove('active');
+            });
+            
+            // Show selected chart
+            document.getElementById(chartId).classList.add('active');
+        }
+    </script>
+</body>
+</html>

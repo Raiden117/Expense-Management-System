@@ -1,0 +1,168 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="logincss.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <title>Login | Expense Tracker</title>
+</head>
+<body>
+    <div id="tsparticles"></div> <!-- Particle container -->
+    <div class="nigga">
+        <div class="hero-container">
+            <section class="hero">
+                <h1 id="quizmaster">EMS</h1>
+                <p>Expense Management System</p>
+            </section>
+        </div>
+
+        <div class="login-container">
+            <h2>Welcome Back</h2>
+            <form id="loginForm" onsubmit="return handleLogin(event)">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required placeholder="Enter your username">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required placeholder="Enter your password">
+                </div>
+                <div class="form-group">
+                    <button type="submit">Login</button>
+                </div>
+                <div class="links-container">
+                    <a href="passwordforgor.html">Forgot Password?</a>
+                    <p class="signup-text">
+                        Don't have an account? <a href="createacc.html">Sign up</a>
+                    </p>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script>
+        const BASE_URL = window.location.origin;
+
+        // Removed showRegister and showLogin since registerForm doesn't exist
+        // If you add a register form later, you can reintroduce these
+        /*
+        function showRegister() { 
+            document.getElementById('loginForm').style.display = 'none'; 
+            document.getElementById('registerForm').style.display = 'block'; 
+        }
+        function showLogin() { 
+            document.getElementById('registerForm').style.display = 'none'; 
+            document.getElementById('loginForm').style.display = 'block'; 
+        }
+        */
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const response = await fetch(`${BASE_URL}/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await response.json();
+            alert(data.message);
+            if (response.ok) {
+                localStorage.setItem('username', username);
+                window.location.href = `${BASE_URL}/history.html`;
+            }
+        });
+
+        // Removed registerForm listener since it doesn't exist
+        /*
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('regUsername').value;
+            const password = document.getElementById('regPassword').value;
+            const response = await fetch(`${BASE_URL}/create-account`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await response.json();
+            alert(data.message);
+            if (response.ok) showLogin();
+        });
+        */
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@3.0.0/tsparticles.bundle.min.js"></script>
+    <script>
+        tsParticles.load({
+            id: "tsparticles",
+            options: {
+                background: {
+                    color: {
+                        value: "transparent" // Blends with body gradient
+                    }
+                },
+                fpsLimit: 60,
+                interactivity: {
+                    events: {
+                        onClick: {
+                            enable: true,
+                            mode: "push"
+                        },
+                        onHover: {
+                            enable: true,
+                            mode: "repulse"
+                        },
+                        resize: true
+                    },
+                    modes: {
+                        push: {
+                            quantity: 4
+                        },
+                        repulse: {
+                            distance: 100,
+                            duration: 0.4
+                        }
+                    }
+                },
+                particles: {
+                    color: {
+                        value: "#ffffff"
+                    },
+                    links: {
+                        color: "#3498db",
+                        distance: 150,
+                        enable: true,
+                        opacity: 0.5,
+                        width: 1
+                    },
+                    move: {
+                        direction: "none",
+                        enable: true,
+                        outModes: {
+                            default: "bounce"
+                        },
+                        random: false,
+                        speed: 2,
+                        straight: false
+                    },
+                    number: {
+                        density: {
+                            enable: true,
+                            area: 800
+                        },
+                        value: 80
+                    },
+                    opacity: {
+                        value: 0.5
+                    },
+                    shape: {
+                        type: "circle"
+                    },
+                    size: {
+                        value: { min: 1, max: 5 }
+                    }
+                },
+                detectRetina: true
+            }
+        });
+    </script>
+</body>
+</html>

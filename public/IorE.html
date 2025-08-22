@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="logincss.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <!-- Add FontAwesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <title>Income & Expense Tracker</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle, #e6f7ff 0%, #ffffff 100%);
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px 20px 20px 260px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Enhanced Navigation Bar */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      width: 240px;
+      background: linear-gradient(180deg, #ffffff, #f8fafc);
+      padding: 30px 20px;
+      border-right: 1px solid #e0e7ff;
+      box-shadow: 2px 0 15px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      z-index: 1000;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    
+    .logo-container h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin: 0;
+      background: linear-gradient(90deg, #3498db, #2980b9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .nav-links a {
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+      color: #2c3e50;
+      font-weight: 500;
+      padding: 12px 16px;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+      background: #f4f9fb;
+    }
+
+    .nav-links a:hover {
+      background: linear-gradient(90deg, #e6f7ff, #dfeff5);
+      transform: translateX(5px);
+      box-shadow: 0 4px 12px rgba(52, 152, 219, 0.15);
+    }
+    
+    .nav-links a.active {
+      background: linear-gradient(90deg, #67c1f5, #41b3f0);
+      color: white;
+    }
+
+    .nav-links i {
+      margin-right: 12px;
+      font-size: 1.2rem;
+      width: 24px;
+      text-align: center;
+    }
+    
+    .logout-link {
+      margin-top: auto;
+      margin-bottom: 20px;
+    }
+    
+    .logout-link a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #e74c3c;
+      font-weight: 500;
+      padding: 12px 16px;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+      background: rgba(231, 76, 60, 0.1);
+    }
+    
+    .logout-link a:hover {
+      background: rgba(231, 76, 60, 0.2);
+      transform: translateY(-3px);
+    }
+    
+    .logout-link i {
+      margin-right: 8px;
+    }
+
+    /* Rest of your original CSS styles remain unchanged */
+    .container {
+      text-align: center;
+    }
+
+    .welcome-message {
+     margin-bottom: 100px;
+     font-size: 4rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, #3498db, #2980b9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 10px rgba(40, 108, 235, 0.5);
+
+    }
+
+    .button-group {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .button {
+      padding: 15px 45px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 500;
+      text-decoration: none;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .income-btn {
+      background: linear-gradient(45deg, #67c1f5, #41b3f0);
+      color: white;
+    }
+
+    .expense-btn {
+      background: linear-gradient(45deg, #5c6bc0, #3f51b5);
+      color: white;
+    }
+
+    .button:hover {
+      transform: scale(1.05);
+    }
+
+    .balance-display {
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+      display: inline-block;
+    }
+
+    .balance-display h2 {
+      color: #333;
+      margin-bottom: 15px;
+      font-weight: 500;
+    }
+
+    .amount {
+      font-size: 2.4em;
+      color: #2c3e50;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .amount.positive {
+      color: #4CAF50;
+    }
+
+    .amount.negative {
+      color: #ff4444;
+    }
+  </style>
+</head>
+<body>
+  <!-- Enhanced Navigation Bar -->
+  <nav>
+    <div class="logo-container">
+      
+      <h2> ExpenseAI</h2>
+      
+    </div>
+    <div class="nav-links">
+      <a href="IorE.html" class="${window.location.pathname.includes('IorE.html') ? 'active' : ''}">
+          <i class="fas fa-home"></i>Dashboard
+      </a>
+      <a href="analyzer.html" class="${window.location.pathname.includes('analyzer.html') ? 'active' : ''}">
+          <i class="fas fa-robot"></i>AI Analyzer
+      </a>
+      <a href="history.html" class="${window.location.pathname.includes('history.html') ? 'active' : ''}">
+          <i class="fas fa-history"></i>History
+      </a>
+      <a href="analysis.html" class="${window.location.pathname.includes('analysis.html') ? 'active' : ''}">
+          <i class="fas fa-chart-pie"></i>Analysis
+      </a>
+      <a href="banktransactions.html" class="${window.location.pathname.includes('banktransactions.html') ? 'active' : ''}">
+          <i class="fas fa-bank"></i>Bank Transactions
+      </a>
+  </div>
+    <div class="logout-link">
+      <a href="loginpage.html">
+        <i class="fas fa-sign-out-alt"></i>Logout
+      </a>
+    </div>
+  </nav>
+ 
+  <div class="container">
+    <div class="welcome-message" id="welcomeMessage"></div> 
+    <!-- Added welcome message -->
+    <div class="button-group">
+      <a href="income.html" class="button income-btn">Income</a>
+      <a href="expense.html" class="button expense-btn">Expense</a>
+    </div>
+
+    <div class="balance-display">
+      <h2>Current Balance</h2>
+      <p class="amount">₹<span id="currentBalance">0</span></p>
+    </div>
+  </div>
+
+  <script>
+    // At the top of the <script> tag
+    const BASE_URL = window.location.origin;
+
+    window.onload = function () {
+      const username = localStorage.getItem('username');
+      console.log("IorE page loaded, username:", username);
+
+      // Check if user is logged in
+      if (!username) {
+        alert("Please log in first!");
+        window.location.href = '/loginpage.html';
+        return;
+      }
+
+      // Display welcome message
+      const welcomeElement = document.getElementById('welcomeMessage');
+      welcomeElement.textContent = `Welcome back, ${username}`;
+
+      // Fetch transactions and update balance
+      fetch(`${BASE_URL}/transactions/${username}`)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error(`Failed to fetch transactions: ${response.status}`);
+          }
+          return response.json();
+        })
+        .then(data => {
+          console.log("Transactions fetched:", data);
+          const totalIncome = data.income.reduce((sum, item) => sum + item.amount, 0) || 0;
+          const totalExpenses = data.expenses.reduce((sum, item) => sum + item.amount, 0) || 0;
+          const balance = totalIncome - totalExpenses;
+
+          // Update balance display
+          const balanceElement = document.getElementById('currentBalance');
+          balanceElement.textContent = balance.toFixed(2);
+
+          // Color based on balance
+          if (balance >= 0) {
+            balanceElement.classList.remove('negative');
+            balanceElement.classList.add('positive');
+          } else {
+            balanceElement.classList.remove('positive');
+            balanceElement.classList.add('negative');
+          }
+        })
+        .catch(error => {
+          console.error('Error fetching balance:', error);
+          alert(`Failed to load balance: ${error.message}`);
+        });
+    };
+  </script>
+</body>
+</html>

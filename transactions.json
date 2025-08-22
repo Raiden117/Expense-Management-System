@@ -1,0 +1,76 @@
+{
+  "transactions": {
+    "2310030172": {
+      "income": [
+        {
+          "reason": "Salary",
+          "explanation": "Job",
+          "amount": 50000,
+          "date": "2025-04-07T15:02:55.827Z"
+        }
+      ],
+      "expenses": [
+        {
+          "reason": "Ps5",
+          "explanation": "Games",
+          "amount": 44000,
+          "date": "2025-04-07T15:03:59.214Z"
+        }
+      ]
+    },
+    "Nipun": {
+      "income": [
+        {
+          "reason": "Salary",
+          "explanation": "Jon",
+          "amount": 50000,
+          "date": "2025-04-07T14:46:36.167Z"
+        }
+      ],
+      "expenses": [
+        {
+          "reason": "Shawarma",
+          "explanation": "Eat",
+          "amount": 200,
+          "date": "2025-04-07T14:48:39.336Z"
+        }
+      ]
+    },
+    "Srinivas": {
+      "income": [
+        {
+          "reason": "Salary",
+          "explanation": "Job",
+          "amount": 50000,
+          "date": "2025-04-07T15:34:22.970Z"
+        }
+      ],
+      "expenses": [
+        {
+          "reason": "Interest",
+          "explanation": "Loan",
+          "amount": 10000,
+          "date": "2025-04-07T15:35:01.361Z"
+        }
+      ]
+    },
+    "Yeshwanth": {
+      "income": [
+        {
+          "reason": "Ganjai",
+          "explanation": "doing hawala",
+          "amount": 100000,
+          "date": "2025-04-08T05:31:00.427Z"
+        }
+      ],
+      "expenses": [
+        {
+          "reason": "Shawarma",
+          "explanation": "Food for nipun",
+          "amount": 200000,
+          "date": "2025-04-08T05:31:34.316Z"
+        }
+      ]
+    }
+  }
+}
