@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -319,8 +320,10 @@
     </div>
 
     <script>
-        // At the top of the <script> tag
-        const BASE_URL = window.location.origin;
+        // Set BASE_URL explicitly for local development, fallback for production
+        // const BASE_URL = 'https://bb9880c46b59.ngrok-free.app'; // Use this for local testing
+        // For production, you can uncomment the next line
+        const BASE_URL = window.location.origin || 'http://localhost:3000';
 
         window.onload = function () {
             const username = localStorage.getItem('username');
@@ -330,8 +333,9 @@
                 return;
             }
 
-            // Logout functionality
-            document.getElementById('logout').addEventListener('click', function () {
+            // Fix logout functionality (missing ID in HTML)
+            const logoutLink = document.querySelector('.logout-link a');
+            logoutLink.addEventListener('click', function () {
                 localStorage.removeItem('username');
             });
         };
@@ -344,7 +348,8 @@
             const errorDiv = document.getElementById('error');
 
             if (!prompt) {
-                alert('Please enter a question about your finances!');
+                errorDiv.textContent = 'Please enter a financial question.';
+                errorDiv.style.display = 'block';
                 return;
             }
 
@@ -352,6 +357,7 @@
             responseDiv.style.display = 'none';
             responseDiv.textContent = '';
             errorDiv.style.display = 'none';
+            errorDiv.textContent = '';
 
             try {
                 const res = await fetch(`${BASE_URL}/analyze`, {
@@ -359,20 +365,24 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ username, prompt })
                 });
-                
-                if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-                
+
+                if (!res.ok) {
+                    const errorData = await res.json();
+                    throw new Error(errorData.message || `HTTP error! Status: ${res.status}`);
+                }
+
                 const data = await res.json();
                 console.log('API Response:', data);
-                
-                if (!data.message) throw new Error('No analysis returned from server.');
-                
+
+                if (!data.message) {
+                    throw new Error('No analysis returned from server.');
+                }
+
                 responseDiv.textContent = data.message;
                 responseDiv.style.display = 'block';
             } catch (error) {
                 console.error('Analysis error:', error);
-                responseDiv.textContent = '';
-                errorDiv.textContent = `Error: ${error.message}. Please try again later.`;
+                errorDiv.textContent = `Error: ${error.message}. Please check your server or try again later.`;
                 errorDiv.style.display = 'block';
             } finally {
                 loadingDiv.style.display = 'none';
