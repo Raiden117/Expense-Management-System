@@ -364,7 +364,108 @@ app.get('/export-bank/:username', async (req, res) => {
         res.status(500).json({ message: 'Export failed' });
     }
 });
+// ====================== GOOGLE GMAIL INTEGRATION ======================
 
+// ====================== GOOGLE GMAIL INTEGRATION ======================
+const { OAuth2Client } = require('google-auth-library');
+const { google } = require('googleapis');
+
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
+const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
+
+const oauth2Client = new OAuth2Client(GOOGLE_CLIENT_ID);
+
+// Google Gmail Fetch Route
+app.post('/google/gmail/fetch', async (req, res) => {
+    const { credential } = req.body;
+    const username = localStorage.getItem('username') || req.body.username; // fallback
+
+    try {
+        // Verify Google ID Token
+        const ticket = await oauth2Client.verifyIdToken({
+            idToken: credential,
+            audience: GOOGLE_CLIENT_ID,
+        });
+        const payload = ticket.getPayload();
+
+        // Get access token
+        const { tokens } = await oauth2Client.getToken(credential);
+        oauth2Client.setCredentials(tokens);
+
+        const gmail = google.gmail({ version: 'v1', auth: oauth2Client });
+
+        // Search for bank-related emails
+        const gmailRes = await gmail.users.messages.list({
+            userId: 'me',
+            q: 'from:bank OR subject:(debited OR credited OR transaction OR rupay OR upi OR sbi OR hdfc OR axis)'
+        });
+
+        const messages = gmailRes.data.messages || [];
+        const parsedTransactions = [];
+
+        for (const msg of messages.slice(0, 20)) {   // Limit to 20 latest
+            const message = await gmail.users.messages.get({
+                userId: 'me',
+                id: msg.id,
+                format: 'full'
+            });
+
+            const bodyData = message.data.payload.body?.data || 
+                            (message.data.payload.parts?.[0]?.body?.data) || '';
+            const body = Buffer.from(bodyData, 'base64').toString();
+
+            const transaction = parseBankEmail(body);
+            if (transaction) {
+                parsedTransactions.push({
+                    type: transaction.type,
+                    amount: transaction.amount,
+                    date: transaction.date,
+                    description: transaction.description || 'Bank Transaction',
+                    category: 'Bank',
+                    id: msg.id
+                });
+            }
+        }
+
+        // Save to MongoDB
+        if (parsedTransactions.length > 0) {
+            await transactionsCollection().updateOne(
+                { username },
+                { $push: { bankTransactions: { $each: parsedTransactions } } },
+                { upsert: true }
+            );
+        }
+
+        res.json({ 
+            message: `✅ Synced ${parsedTransactions.length} bank transactions from Gmail!`,
+            count: parsedTransactions.length 
+        });
+
+    } catch (error) {
+        console.error('Gmail fetch error:', error);
+        res.status(500).json({ message: 'Failed to fetch from Gmail. Make sure you granted permission.' });
+    }
+});
+
+// Simple email parser
+function parseBankEmail(body) {
+    const lower = body.toLowerCase();
+    let type = null;
+    if (lower.includes('debited') || lower.includes('withdrawn') || lower.includes('paid')) type = 'debit';
+    if (lower.includes('credited') || lower.includes('deposited') || lower.includes('received')) type = 'credit';
+    if (!type) return null;
+
+    const amountMatch = lower.match(/rs\.?\s*(\d+(?:,\d+)*\.?\d*)/) || 
+                        lower.match(/inr\.?\s*(\d+(?:,\d+)*\.?\d*)/);
+    const dateMatch = lower.match(/(\d{1,2}[-/]\d{1,2}[-/]\d{2,4})/);
+
+    return {
+        type: type,
+        amount: amountMatch ? parseFloat(amountMatch[1].replace(/,/g, '')) : 0,
+        date: dateMatch ? dateMatch[1] : new Date().toISOString().split('T')[0],
+        description: body.substring(0, 120)
+    };
+}
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
 });
